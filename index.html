@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoWatch Clone</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/chart.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/markets.css">
+  <link rel="stylesheet" href="css/portfolio.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230a0e17'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%2300b8d4'>C</text></svg>">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Navigation Bar -->
+    <header id="top-bar">
+      <div class="top-bar-left">
+        <div id="logo">
+          <svg width="28" height="28" viewBox="0 0 28 28">
+            <rect width="28" height="28" rx="4" fill="#0a0e17" stroke="#1a2332" stroke-width="1"/>
+            <text x="14" y="20" text-anchor="middle" font-size="16" font-weight="bold" fill="#00b8d4">C</text>
+          </svg>
+          <span class="logo-text">cryptowatch</span>
+        </div>
+        <nav id="main-nav">
+          <button class="nav-btn active" data-view="chart">Charts</button>
+          <button class="nav-btn" data-view="markets">Markets</button>
+          <button class="nav-btn" data-view="portfolio">Portfolio</button>
+          <button class="nav-btn" data-view="alerts">Alerts</button>
+        </nav>
+      </div>
+      <div class="top-bar-center">
+        <div id="search-bar">
+          <span class="search-icon">&#128269;</span>
+          <input type="text" id="search-input" placeholder="Search markets... (/)">
+          <kbd class="search-shortcut">/</kbd>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div id="global-stats">
+          <span class="stat" id="btc-dom">BTC Dom: <span class="val">--</span></span>
+          <span class="stat" id="total-mcap">MCap: <span class="val">--</span></span>
+          <span class="stat" id="total-vol">Vol 24h: <span class="val">--</span></span>
+        </div>
+        <button id="settings-btn" class="icon-btn" title="Settings (,)">&#9881;</button>
+        <button id="fullscreen-btn" class="icon-btn" title="Fullscreen (F)">&#9974;</button>
+        <button id="layout-btn" class="icon-btn" title="Layout">&#9638;</button>
+      </div>
+    </header>
+
+    <!-- Chart View -->
+    <div id="chart-view" class="view active">
+      <!-- Instrument Bar -->
+      <div id="instrument-bar">
+        <div class="instrument-selector">
+          <button id="pair-selector" class="instrument-btn">
+            <span class="exchange-name">BINANCE</span>
+            <span class="pair-name">BTC/USDT</span>
+            <span class="pair-arrow">&#9662;</span>
+          </button>
+          <div class="instrument-price">
+            <span id="current-price" class="price">--</span>
+            <span id="price-change" class="change">--</span>
+          </div>
+        </div>
+        <div class="instrument-stats">
+          <div class="stat-item"><label>24h High</label><span id="high-24h">--</span></div>
+          <div class="stat-item"><label>24h Low</label><span id="low-24h">--</span></div>
+          <div class="stat-item"><label>24h Vol</label><span id="vol-24h">--</span></div>
+          <div class="stat-item"><label>Open</label><span id="open-price">--</span></div>
+        </div>
+        <div class="chart-controls">
+          <div class="timeframe-selector">
+            <button class="tf-btn" data-tf="1m">1m</button>
+            <button class="tf-btn" data-tf="5m">5m</button>
+            <button class="tf-btn" data-tf="15m">15m</button>
+            <button class="tf-btn active" data-tf="1h">1H</button>
+            <button class="tf-btn" data-tf="4h">4H</button>
+            <button class="tf-btn" data-tf="1d">1D</button>
+            <button class="tf-btn" data-tf="1w">1W</button>
+          </div>
+          <div class="chart-type-selector">
+            <button class="ct-btn active" data-type="candle" title="Candlestick">&#9632;</button>
+            <button class="ct-btn" data-type="line" title="Line">&#9585;</button>
+            <button class="ct-btn" data-type="area" title="Area">&#9650;</button>
+          </div>
+          <button id="indicators-btn" class="ctrl-btn" title="Indicators (I)">Indicators</button>
+          <button id="crosshair-btn" class="ctrl-btn active" title="Crosshair (+)">+</button>
+        </div>
+      </div>
+
+      <!-- Main Chart Area -->
+      <div id="chart-container">
+        <div id="chart-panels">
+          <!-- Main chart canvas -->
+          <div id="main-chart-panel" class="chart-panel">
+            <canvas id="main-chart"></canvas>
+            <canvas id="chart-overlay"></canvas>
+            <div id="chart-crosshair-info" class="crosshair-info"></div>
+          </div>
+          <!-- Volume sub-chart -->
+          <div id="volume-panel" class="chart-panel sub-panel">
+            <canvas id="volume-chart"></canvas>
+          </div>
+          <!-- Indicator panels (dynamically added) -->
+          <div id="indicator-panels"></div>
+        </div>
+
+        <!-- Y-axis price scale -->
+        <div id="price-scale">
+          <canvas id="price-scale-canvas"></canvas>
+        </div>
+
+        <!-- X-axis time scale -->
+        <div id="time-scale">
+          <canvas id="time-scale-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Side Panels -->
+      <div id="side-panels">
+        <div id="side-panel-tabs">
+          <button class="sp-tab active" data-panel="orderbook">Order Book</button>
+          <button class="sp-tab" data-panel="trades">Trades</button>
+          <button class="sp-tab" data-panel="trading">Trade</button>
+        </div>
+
+        <!-- Order Book Panel -->
+        <div id="orderbook-panel" class="side-panel active">
+          <div class="orderbook-controls">
+            <button class="ob-group-btn active" data-group="0.01">0.01</button>
+            <button class="ob-group-btn" data-group="0.1">0.1</button>
+            <button class="ob-group-btn" data-group="1">1</button>
+            <button class="ob-group-btn" data-group="10">10</button>
+          </div>
+          <div class="orderbook-header">
+            <span>Price</span><span>Amount</span><span>Total</span>
+          </div>
+          <div id="orderbook-asks" class="orderbook-side asks"></div>
+          <div id="orderbook-spread">
+            <span id="spread-value">--</span>
+            <span id="spread-pct">--</span>
+          </div>
+          <div id="orderbook-bids" class="orderbook-side bids"></div>
+        </div>
+
+        <!-- Trades Panel -->
+        <div id="trades-panel" class="side-panel">
+          <div class="trades-header">
+            <span>Price</span><span>Amount</span><span>Time</span>
+          </div>
+          <div id="trades-list"></div>
+        </div>
+
+        <!-- Trading Panel -->
+        <div id="trading-panel" class="side-panel">
+          <div class="trade-type-tabs">
+            <button class="trade-tab active" data-side="buy">Buy</button>
+            <button class="trade-tab" data-side="sell">Sell</button>
+          </div>
+          <div class="trade-order-types">
+            <button class="order-type-btn active" data-otype="limit">Limit</button>
+            <button class="order-type-btn" data-otype="market">Market</button>
+            <button class="order-type-btn" data-otype="stop">Stop</button>
+          </div>
+          <div class="trade-form">
+            <div class="trade-field">
+              <label>Price</label>
+              <div class="trade-input-wrap">
+                <input type="number" id="trade-price" step="0.01" placeholder="0.00">
+                <span class="trade-currency">USDT</span>
+              </div>
+            </div>
+            <div class="trade-field">
+              <label>Amount</label>
+              <div class="trade-input-wrap">
+                <input type="number" id="trade-amount" step="0.0001" placeholder="0.0000">
+                <span class="trade-currency">BTC</span>
+              </div>
+            </div>
+            <div class="trade-pct-btns">
+              <button data-pct="25">25%</button>
+              <button data-pct="50">50%</button>
+              <button data-pct="75">75%</button>
+              <button data-pct="100">100%</button>
+            </div>
+            <div class="trade-field">
+              <label>Total</label>
+              <div class="trade-input-wrap">
+                <input type="number" id="trade-total" step="0.01" placeholder="0.00">
+                <span class="trade-currency">USDT</span>
+              </div>
+            </div>
+            <button id="trade-submit" class="trade-submit-btn buy">Buy BTC</button>
+          </div>
+          <div class="trade-balance">
+            <div><span>Available:</span><span>0.00000000 BTC</span></div>
+            <div><span>Available:</span><span>0.00 USDT</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Markets View -->
+    <div id="markets-view" class="view">
+      <div id="markets-header">
+        <h2>Markets Overview</h2>
+        <div class="markets-filters">
+          <div class="market-search">
+            <input type="text" id="market-filter-input" placeholder="Filter markets...">
+          </div>
+          <div class="market-exchange-filter">
+            <button class="exch-filter active" data-exchange="all">All</button>
+            <button class="exch-filter" data-exchange="binance">Binance</button>
+            <button class="exch-filter" data-exchange="coinbase">Coinbase</button>
+            <button class="exch-filter" data-exchange="kraken">Kraken</button>
+          </div>
+          <div class="market-quote-filter">
+            <button class="quote-filter active" data-quote="USDT">USDT</button>
+            <button class="quote-filter" data-quote="BTC">BTC</button>
+            <button class="quote-filter" data-quote="ETH">ETH</button>
+          </div>
+        </div>
+      </div>
+      <div id="markets-table-wrap">
+        <table id="markets-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="star">&#9733;</th>
+              <th class="sortable" data-sort="pair">Pair</th>
+              <th class="sortable" data-sort="price">Price</th>
+              <th class="sortable" data-sort="change">24h Change</th>
+              <th class="sortable" data-sort="high">24h High</th>
+              <th class="sortable" data-sort="low">24h Low</th>
+              <th class="sortable" data-sort="volume">24h Volume</th>
+              <th>Chart</th>
+            </tr>
+          </thead>
+          <tbody id="markets-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Portfolio View -->
+    <div id="portfolio-view" class="view">
+      <div id="portfolio-header">
+        <h2>Portfolio</h2>
+        <div class="portfolio-summary">
+          <div class="portfolio-total">
+            <label>Total Value</label>
+            <span id="portfolio-total-val">$0.00</span>
+          </div>
+          <div class="portfolio-pnl">
+            <label>24h P&L</label>
+            <span id="portfolio-pnl-val">$0.00</span>
+          </div>
+        </div>
+        <button id="add-asset-btn" class="ctrl-btn">+ Add Asset</button>
+      </div>
+      <div id="portfolio-chart-area">
+        <canvas id="portfolio-pie"></canvas>
+        <canvas id="portfolio-line"></canvas>
+      </div>
+      <table id="portfolio-table">
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Holdings</th>
+            <th>Avg Cost</th>
+            <th>Current Price</th>
+            <th>Value</th>
+            <th>P&L</th>
+            <th>Allocation</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="portfolio-tbody"></tbody>
+      </table>
+      <!-- Add Asset Modal -->
+      <div id="add-asset-modal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Add Asset</h3>
+          <div class="modal-field"><label>Asset</label><input type="text" id="modal-asset" placeholder="BTC"></div>
+          <div class="modal-field"><label>Amount</label><input type="number" id="modal-amount" placeholder="0.00"></div>
+          <div class="modal-field"><label>Avg Cost (USD)</label><input type="number" id="modal-cost" placeholder="0.00"></div>
+          <div class="modal-actions">
+            <button id="modal-cancel" class="ctrl-btn">Cancel</button>
+            <button id="modal-save" class="ctrl-btn primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts View -->
+    <div id="alerts-view" class="view">
+      <div id="alerts-header">
+        <h2>Price Alerts</h2>
+        <button id="add-alert-btn" class="ctrl-btn">+ New Alert</button>
+      </div>
+      <div id="alerts-list"></div>
+      <div id="add-alert-modal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Create Alert</h3>
+          <div class="modal-field"><label>Pair</label><input type="text" id="alert-pair" placeholder="BTCUSDT"></div>
+          <div class="modal-field">
+            <label>Condition</label>
+            <select id="alert-condition">
+              <option value="above">Price Above</option>
+              <option value="below">Price Below</option>
+              <option value="cross">Price Crosses</option>
+            </select>
+          </div>
+          <div class="modal-field"><label>Price</label><input type="number" id="alert-price" placeholder="0.00"></div>
+          <div class="modal-actions">
+            <button id="alert-modal-cancel" class="ctrl-btn">Cancel</button>
+            <button id="alert-modal-save" class="ctrl-btn primary">Create</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicators Modal -->
+    <div id="indicators-modal" class="modal hidden">
+      <div class="modal-content wide">
+        <h3>Technical Indicators</h3>
+        <div class="indicator-search">
+          <input type="text" id="indicator-search-input" placeholder="Search indicators...">
+        </div>
+        <div id="indicator-list" class="indicator-list"></div>
+        <div class="modal-actions">
+          <button id="indicators-close" class="ctrl-btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Settings</h3>
+        <div class="settings-group">
+          <label>Theme</label>
+          <select id="theme-select">
+            <option value="dark">Dark (Default)</option>
+            <option value="darker">Darker</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+        <div class="settings-group">
+          <label>Chart Style</label>
+          <select id="chart-style-select">
+            <option value="candle">Candlestick</option>
+            <option value="heikin">Heikin Ashi</option>
+          </select>
+        </div>
+        <div class="settings-group">
+          <label>Timezone</label>
+          <select id="timezone-select">
+            <option value="local">Local</option>
+            <option value="utc">UTC</option>
+          </select>
+        </div>
+        <div class="settings-group">
+          <label><input type="checkbox" id="sound-alerts" checked> Sound Alerts</label>
+        </div>
+        <div class="modal-actions">
+          <button id="settings-close" class="ctrl-btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pair Selector Dropdown -->
+    <div id="pair-dropdown" class="dropdown hidden">
+      <input type="text" id="pair-search" placeholder="Search pair...">
+      <div id="pair-list" class="pair-list"></div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Keyboard Shortcuts</h3>
+        <div class="shortcuts-list">
+          <div class="shortcut-item"><kbd>/</kbd> Search</div>
+          <div class="shortcut-item"><kbd>F</kbd> Fullscreen</div>
+          <div class="shortcut-item"><kbd>,</kbd> Settings</div>
+          <div class="shortcut-item"><kbd>I</kbd> Indicators</div>
+          <div class="shortcut-item"><kbd>?</kbd> Shortcuts</div>
+          <div class="shortcut-item"><kbd>1-7</kbd> Timeframes</div>
+          <div class="shortcut-item"><kbd>Esc</kbd> Close modal</div>
+          <div class="shortcut-item"><kbd>+/-</kbd> Zoom in/out</div>
+          <div class="shortcut-item"><kbd>Left/Right</kbd> Pan chart</div>
+          <div class="shortcut-item"><kbd>Home</kbd> Reset chart</div>
+        </div>
+        <div class="modal-actions"><button id="shortcuts-close" class="ctrl-btn">Close</button></div>
+      </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay">
+      <div class="loader">
+        <div class="loader-ring"></div>
+        <span>Loading market data...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/data-service.js"></script>
+  <script src="js/indicators.js"></script>
+  <script src="js/chart-engine.js"></script>
+  <script src="js/orderbook.js"></script>
+  <script src="js/trades.js"></script>
+  <script src="js/markets.js"></script>
+  <script src="js/portfolio.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

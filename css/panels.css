@@ -1,0 +1,313 @@
+/* ========================================
+   Side Panels - Orderbook, Trades, Trading
+   ======================================== */
+
+/* ---- Orderbook ---- */
+.orderbook-controls {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.ob-group-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: all 0.1s;
+}
+
+.ob-group-btn:hover { color: var(--text-secondary); }
+.ob-group-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+
+.orderbook-header,
+.trades-header {
+  display: flex;
+  padding: 4px 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.orderbook-header span,
+.trades-header span {
+  flex: 1;
+  text-align: right;
+}
+
+.orderbook-header span:first-child,
+.trades-header span:first-child {
+  text-align: left;
+}
+
+.orderbook-side {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.asks {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.ob-row {
+  display: flex;
+  padding: 1px 8px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.05s;
+}
+
+.ob-row:hover {
+  background: var(--bg-hover) !important;
+}
+
+.ob-row span {
+  flex: 1;
+  text-align: right;
+  position: relative;
+  z-index: 1;
+}
+
+.ob-row span:first-child {
+  text-align: left;
+}
+
+.ob-row .ob-depth {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.asks .ob-row .price { color: var(--red); }
+.asks .ob-row .ob-depth { background: var(--red); }
+.bids .ob-row .price { color: var(--green); }
+.bids .ob-row .ob-depth { background: var(--green); }
+
+#orderbook-spread {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 8px;
+  background: var(--bg-tertiary);
+  border-top: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+
+#spread-value { color: var(--text-primary); }
+#spread-pct { color: var(--text-muted); }
+
+/* ---- Trades ---- */
+#trades-list {
+  flex: 1;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.trade-row {
+  display: flex;
+  padding: 2px 8px;
+  transition: background 0.05s;
+}
+
+.trade-row:hover { background: var(--bg-hover); }
+
+.trade-row span {
+  flex: 1;
+  text-align: right;
+}
+
+.trade-row span:first-child {
+  text-align: left;
+}
+
+.trade-row.buy .price { color: var(--green); }
+.trade-row.sell .price { color: var(--red); }
+.trade-row .time { color: var(--text-muted); }
+
+/* ---- Trading Panel ---- */
+.trade-type-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.trade-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font);
+  transition: all 0.1s;
+}
+
+.trade-tab[data-side="buy"] { color: var(--text-muted); }
+.trade-tab[data-side="sell"] { color: var(--text-muted); }
+.trade-tab[data-side="buy"].active { color: var(--green); border-bottom-color: var(--green); }
+.trade-tab[data-side="sell"].active { color: var(--red); border-bottom-color: var(--red); }
+
+.trade-order-types {
+  display: flex;
+  gap: 2px;
+  padding: 8px;
+}
+
+.order-type-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.1s;
+}
+
+.order-type-btn:hover { color: var(--text-secondary); }
+.order-type-btn.active { color: var(--text-primary); background: var(--bg-hover); border-color: var(--border-secondary); }
+
+.trade-form {
+  padding: 0 12px 12px;
+}
+
+.trade-field {
+  margin-bottom: 10px;
+}
+
+.trade-field label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+
+.trade-input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.trade-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.trade-input-wrap input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  outline: none;
+}
+
+.trade-input-wrap input::-webkit-inner-spin-button,
+.trade-input-wrap input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+.trade-currency {
+  color: var(--text-muted);
+  font-size: 11px;
+  padding-right: 10px;
+  user-select: none;
+}
+
+.trade-pct-btns {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.trade-pct-btns button {
+  flex: 1;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  padding: 4px;
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.1s;
+}
+
+.trade-pct-btns button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.trade-submit-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.15s;
+}
+
+.trade-submit-btn.buy {
+  background: var(--green);
+  color: #fff;
+}
+
+.trade-submit-btn.buy:hover {
+  background: var(--green-bright);
+}
+
+.trade-submit-btn.sell {
+  background: var(--red);
+  color: #fff;
+}
+
+.trade-submit-btn.sell:hover {
+  background: var(--red-bright);
+}
+
+.trade-balance {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-primary);
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+
+.trade-balance div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.trade-balance div span:last-child {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
